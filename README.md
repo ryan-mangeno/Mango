@@ -11,16 +11,8 @@ Vulkan based Game Engine in C++
 * **Editor (`EXE`)**: A separate application for world-building, kept out of the final shipping build.
 
 ## Features
-* Lightweight build system - no cmake, avoiding complexities
-* Low-level utilities - binary trees, helpers, etc
-* Platform Layer (Windows and MacOS for now)
-* Logger
-* File I/O
-* Application Layer
-* Renderer/API Abstraction Layer (Sits over Vulkan)
-* allocators - ecs, mimalloc, etc
-* scripting - hot reloading
-* Physics
+* Lightweight build system - bash & bat
+* Multi-platform (Windows and MacOS for now)
 
 ## Engine Architecture
 ![Arch](README-Assets/EngineArch.png)

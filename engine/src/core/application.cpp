@@ -68,8 +68,8 @@ b8 Application::create_app(game *game_inst) {
     return FALSE;
   }
 
-  // s_app_state.game_inst->on_resize(s_app_state.width, s_app_state.height);
   // TODO:
+  // s_app_state.game_inst->on_resize(s_app_state.width, s_app_state.height);
 
   s_app_state.is_running = TRUE;
   s_app_state.is_suspended = FALSE;
