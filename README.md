@@ -11,14 +11,30 @@ Vulkan based Game Engine in C++
 * **Editor (`EXE`)**: A separate application for world-building, kept out of the final shipping build.
 
 ## Features
-* Lightweight build system - bash & bat
-* Multi-platform (Windows and MacOS for now)
+* CMake build
+* Multi-platform (Windows, macOS, and Linux)
 
 ## Engine Architecture
 ![Arch](README-Assets/EngineArch.png)
 
 
 ## Setup
+
+### Build and run on Linux
+
+Install CMake 3.21 or later, Ninja, Clang, the X11 development files, the Vulkan headers and loader,
+and a working Vulkan driver. Run the dev test from an X11 or XWayland desktop
+session. The build uses the system Vulkan installation by default and honors
+`VULKAN_SDK` if set.
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build build
+./build/bin/devtest
+```
+
+The dev test opens a blank window while the renderer initializes its Vulkan
+instance. Press Escape or close the window to exit.
 
 ### Install Vulkan, Clang
 
@@ -35,15 +51,4 @@ This project supports C++ language tooling through `clangd`. If you use Neovim, 
 
 ### Generating compile_commands.json
 
-Install Bear:
-
-```bash
-brew install bear
-```
-
-Run your build through Bear:
-```bash
-bear -- ./build-all.sh
-```
-
-This generates: `compile_commands.json`
+The CMake command above generates `build/compile_commands.json`.

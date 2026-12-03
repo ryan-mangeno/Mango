@@ -32,8 +32,6 @@ Slot [3] to [127]: (EMPTY)
 struct registered_event {
   void *listener;
   EventCallback callback;
-
-  registered_event(void *lis, EventCallback cb) : listener(lis), callback(cb) {}
 };
 
 struct event_code_entry {
@@ -87,7 +85,7 @@ b8 event_register(u16 code, void *listener, EventCallback callback) {
   }
 
   // no duplicate was found, proceed to callback
-  events.emplace_back(listener, callback);
+  events.push_back({listener, callback});
 
   return TRUE;
 }
@@ -105,7 +103,7 @@ b8 event_unregister(u16 code, void *listener, EventCallback callback) {
     return FALSE;
   }
 
-  for (u64 i = 0; i < events.size();) {
+  for (u64 i = 0; i < count; ++i) {
     const registered_event &e = events[i];
     if (e.listener == listener && e.callback == callback) {
       events.erase(i);

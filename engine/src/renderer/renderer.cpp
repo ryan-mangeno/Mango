@@ -17,6 +17,7 @@ b8 renderer_init(const char *app_name) {
 
   if (!s_renderer_api->init(app_name)) {
     MGO_FATAL("Failed to initialize Renderer Backend. Shutting down.");
+    renderer_shutdown();
     return FALSE;
   }
 

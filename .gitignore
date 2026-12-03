@@ -42,3 +42,6 @@
 
 *bin/
 compile_commands.json
+/build/
+
+/kohi/

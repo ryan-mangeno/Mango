@@ -1,8 +1,14 @@
 #pragma once
 
+#include "core/assert.h"
 #include "defines.h"
 
 #include <vulkan/vulkan.h>
+
+#define VK_CHECK(expr)                                                         \
+  do {                                                                         \
+    MGO_ASSERT((expr) == VK_SUCCESS);                                          \
+  } while (0)
 
 struct VulkanContext {
   VkInstance instance;

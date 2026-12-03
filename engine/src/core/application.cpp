@@ -60,11 +60,14 @@ b8 Application::create_app(game *game_inst) {
 
   if (!renderer_init(game_inst->app_config.title)) {
     MGO_FATAL("Failed to initialize renderer. Aborting application.");
+    s_app_state.platform_state->shutdown();
     return FALSE;
   }
 
   if (!s_app_state.game_inst->initialize(s_app_state.game_inst)) {
     MGO_FATAL("game failed to initialize!");
+    renderer_shutdown();
+    s_app_state.platform_state->shutdown();
     return FALSE;
   }
 
@@ -92,7 +95,7 @@ void Application::run() {
   f64 running_time = 0.0;
   u8 frame_count = 0;
   f64 target_fps =
-      1.0 / 60.0; // NOTE: should be adjustible but hardcoding for now
+      1.0 / 144.0; // NOTE: should be adjustible but hardcoding for now
 
   while (s_app_state.is_running) {
     if (!state.pump_message()) {
