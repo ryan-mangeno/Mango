@@ -31,7 +31,6 @@ void Logger::log_message(log_level level, const char *message, ...) {
   memset(final_buffer, 0, sizeof(final_buffer));
 
   // NOTE: Using __builtin_va_list for compatibility across different compilers
-  // for
   __builtin_va_list args;
   va_start(args, message);
   vsnprintf(message_buffer, sizeof(message_buffer), message, args);

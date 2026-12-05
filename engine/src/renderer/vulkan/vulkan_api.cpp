@@ -10,6 +10,30 @@
 
 static VulkanContext s_context;
 
+#if defined(_DEBUG)
+static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_callback(
+    VkDebugUtilsMessageSeverityFlagBitsEXT message_severity,
+    VkDebugUtilsMessageTypeFlagsEXT,
+    const VkDebugUtilsMessengerCallbackDataEXT *callback_data, void *) {
+  switch (message_severity) {
+  default:
+  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
+    MGO_ERROR("%s", callback_data->pMessage);
+    break;
+  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
+    MGO_WARN("%s", callback_data->pMessage);
+    break;
+  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT:
+    MGO_INFO("%s", callback_data->pMessage);
+    break;
+  case VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT:
+    MGO_TRACE("%s", callback_data->pMessage);
+    break;
+  }
+  return VK_FALSE;
+}
+#endif
+
 b8 VulkanAPI::init(const char *app_name) {
   s_context.allocator = 0; // TODO: use custom allocator
 
@@ -91,12 +115,54 @@ b8 VulkanAPI::init(const char *app_name) {
   VK_CHECK(
       vkCreateInstance(&create_info, s_context.allocator, &s_context.instance));
 
-  MGO_INFO("Vulkan renderer initialized successfully.");
+  MGO_INFO("Vulkan instance created.");
+
+#if defined(_DEBUG)
+  MGO_DEBUG("Creating Vulkan debugger...");
+  u32 log_severity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT |
+                     VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+                     VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT;
+
+  VkDebugUtilsMessengerCreateInfoEXT debug_create_info = {
+      VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT};
+  debug_create_info.messageSeverity = log_severity;
+  debug_create_info.messageType =
+      VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+      VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT |
+      VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
+  debug_create_info.pfnUserCallback = vk_debug_callback;
+
+  auto create_debug_messenger =
+      reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(
+          vkGetInstanceProcAddr(s_context.instance,
+                                "vkCreateDebugUtilsMessengerEXT"));
+  MGO_ASSERT_MSG(create_debug_messenger,
+                 "Failed to load vkCreateDebugUtilsMessengerEXT");
+  VK_CHECK(create_debug_messenger(s_context.instance, &debug_create_info,
+                                  s_context.allocator,
+                                  &s_context.debug_messenger));
+  MGO_DEBUG("Vulkan debugger created.");
+#endif
+
   return TRUE;
 }
 
 void VulkanAPI::shutdown() {
+#if defined(_DEBUG)
+  if (s_context.debug_messenger) {
+    auto destroy_debug_messenger =
+        reinterpret_cast<PFN_vkDestroyDebugUtilsMessengerEXT>(
+            vkGetInstanceProcAddr(s_context.instance,
+                                  "vkDestroyDebugUtilsMessengerEXT"));
+    MGO_ASSERT_MSG(destroy_debug_messenger,
+                   "Failed to load vkDestroyDebugUtilsMessengerEXT");
+    destroy_debug_messenger(s_context.instance, s_context.debug_messenger,
+                            s_context.allocator);
+    s_context.debug_messenger = VK_NULL_HANDLE;
+  }
+#endif
   if (s_context.instance) {
+    MGO_DEBUG("Destroying Vulkan instance...");
     vkDestroyInstance(s_context.instance, s_context.allocator);
     s_context.instance = nullptr;
   }

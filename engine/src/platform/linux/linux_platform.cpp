@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 struct InternalState {
   Display *display;
@@ -182,12 +183,24 @@ void *Platform::set_memory(void *dest, i32 value, u64 size) noexcept {
   return memset(dest, value, size);
 }
 
-void Platform::console_write(const char *message, log_level) {
-  puts(message);
+static void write_console(FILE *stream, const char *message, log_level level) {
+  static constexpr const char *colors[] = {
+      "\033[97;41m", "\033[31m", "\033[33m", "\033[32m", "\033[34m", "\033[37m",
+  };
+
+  const auto index = static_cast<u32>(level);
+  if (isatty(fileno(stream)) && index < sizeof(colors) / sizeof(colors[0]))
+    fprintf(stream, "%s%s\033[0m\n", colors[index], message);
+  else
+    fprintf(stream, "%s\n", message);
 }
 
-void Platform::console_write_error(const char *message, log_level) {
-  fprintf(stderr, "%s\n", message);
+void Platform::console_write(const char *message, log_level level) {
+  write_console(stdout, message, level);
+}
+
+void Platform::console_write_error(const char *message, log_level level) {
+  write_console(stderr, message, level);
 }
 
 f64 Platform::get_absolute_time() noexcept {

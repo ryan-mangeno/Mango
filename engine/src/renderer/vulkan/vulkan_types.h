@@ -13,4 +13,7 @@
 struct VulkanContext {
   VkInstance instance;
   VkAllocationCallbacks *allocator;
+#if defined(_DEBUG)
+  VkDebugUtilsMessengerEXT debug_messenger;
+#endif
 };
