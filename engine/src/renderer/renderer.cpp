@@ -8,14 +8,14 @@
 static RendererAPI *s_renderer_api = nullptr;
 static u64 s_frame_number = 0;
 
-b8 renderer_init(const char *app_name) {
+b8 renderer_init(const char *app_name, const Platform &platform) {
 
   if (!(s_renderer_api = RendererBackend::create())) {
     MGO_FATAL("Failed to create Renderer Backend. Shutting down.");
     return FALSE;
   }
 
-  if (!s_renderer_api->init(app_name)) {
+  if (!s_renderer_api->init(app_name, platform)) {
     MGO_FATAL("Failed to initialize Renderer Backend. Shutting down.");
     renderer_shutdown();
     return FALSE;

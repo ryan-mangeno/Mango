@@ -15,5 +15,7 @@ void get_required_extensions(darray<const char *> &extensions);
 // The window pointer is platform-specific:
 // macOS  -> NSWindow*
 // Windows -> HWND
+// Linux   -> platform state containing the X11 display and window
 //
-VkSurfaceKHR create_surface(VkInstance instance, void *native_window);
+VkSurfaceKHR create_surface(VkInstance instance, const void *native_window,
+                            const VkAllocationCallbacks *allocator);

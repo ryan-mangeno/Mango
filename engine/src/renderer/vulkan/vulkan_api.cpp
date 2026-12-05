@@ -34,7 +34,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL vk_debug_callback(
 }
 #endif
 
-b8 VulkanAPI::init(const char *app_name) {
+b8 VulkanAPI::init(const char *app_name, const Platform &platform) {
   s_context.allocator = 0; // TODO: use custom allocator
 
   VkApplicationInfo app_info = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
@@ -144,10 +144,26 @@ b8 VulkanAPI::init(const char *app_name) {
   MGO_DEBUG("Vulkan debugger created.");
 #endif
 
+#if defined(MGO_PLATFORM_LINUX)
+  s_context.surface = create_surface(
+      s_context.instance, platform.native_window(), s_context.allocator);
+  if (!s_context.surface ||
+      !s_context.device.init(s_context.instance, s_context.surface,
+                             s_context.allocator))
+    return FALSE;
+#endif
+
   return TRUE;
 }
 
 void VulkanAPI::shutdown() {
+  s_context.device.shutdown();
+  if (s_context.surface) {
+    vkDestroySurfaceKHR(s_context.instance, s_context.surface,
+                        s_context.allocator);
+    s_context.surface = VK_NULL_HANDLE;
+  }
+
 #if defined(_DEBUG)
   if (s_context.debug_messenger) {
     auto destroy_debug_messenger =

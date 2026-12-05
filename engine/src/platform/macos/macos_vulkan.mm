@@ -12,7 +12,8 @@ void get_required_extensions(darray<const char *> &extensions) {
   extensions.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
 }
 
-VkSurfaceKHR create_surface(VkInstance instance, void *nativeWindow) {
+VkSurfaceKHR create_surface(VkInstance instance, const void *nativeWindow,
+                            const VkAllocationCallbacks *allocator) {
   // NSWindow* conversion here
   // vkCreateMetalSurfaceEXT(...)
   return nullptr;

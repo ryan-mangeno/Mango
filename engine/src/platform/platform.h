@@ -28,6 +28,9 @@ public:
   b8 is_running();
   b8 startup(const AppConfig &attribs = AppConfig());
   void shutdown();
+#if defined(MGO_PLATFORM_LINUX)
+  const void *native_window() const;
+#endif
 
   // returns a quit request boolean
   b8 pump_message();

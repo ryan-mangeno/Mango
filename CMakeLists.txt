@@ -18,6 +18,7 @@ add_library(engine SHARED
   engine/src/renderer/renderer_api.cpp
   engine/src/renderer/renderer_backend.cpp
   engine/src/renderer/vulkan/vulkan_api.cpp
+  engine/src/renderer/vulkan/vulkan_device.cpp
 )
 target_include_directories(engine PUBLIC engine/src)
 target_compile_features(engine PUBLIC cxx_std_17)

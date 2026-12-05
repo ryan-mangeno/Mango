@@ -58,7 +58,8 @@ b8 Application::create_app(game *game_inst) {
     return FALSE;
   }
 
-  if (!renderer_init(game_inst->app_config.title)) {
+  if (!renderer_init(game_inst->app_config.title,
+                     *s_app_state.platform_state)) {
     MGO_FATAL("Failed to initialize renderer. Aborting application.");
     s_app_state.platform_state->shutdown();
     return FALSE;

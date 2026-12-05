@@ -2,6 +2,7 @@
 
 #include "core/assert.h"
 #include "defines.h"
+#include "vulkan_device.h"
 
 #include <vulkan/vulkan.h>
 
@@ -16,4 +17,6 @@ struct VulkanContext {
 #if defined(_DEBUG)
   VkDebugUtilsMessengerEXT debug_messenger;
 #endif
+  VkSurfaceKHR surface;
+  VulkanDevice device;
 };

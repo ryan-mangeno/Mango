@@ -10,7 +10,7 @@ public:
   VulkanAPI() = default;
   ~VulkanAPI() = default;
 
-  virtual b8 init(const char *app_name) override;
+  virtual b8 init(const char *app_name, const Platform &platform) override;
   virtual void shutdown() override;
   virtual void resized(u16 width, u16 height) override;
   virtual b8 begin_frame(f32 delta_time) override;

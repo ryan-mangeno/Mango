@@ -1,10 +1,12 @@
 #include "platform/platform.h"
 
 #include "core/input.h"
+#include "renderer/vulkan/vulkan_platform.h"
 #include "utility/type_traits.h"
 
 #include <X11/Xlib.h>
 #include <X11/keysym.h>
+#include <vulkan/vulkan_xlib.h>
 
 #include <errno.h>
 #include <stdio.h>
@@ -20,6 +22,26 @@ struct InternalState {
   Atom wm_delete_window;
   bool running;
 };
+
+const void *Platform::native_window() const { return m_internal_state; }
+
+VkSurfaceKHR create_surface(VkInstance instance, const void *native_window,
+                            const VkAllocationCallbacks *allocator) {
+  const auto *state = static_cast<const InternalState *>(native_window);
+  VkXlibSurfaceCreateInfoKHR info = {
+      VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR};
+  info.dpy = state->display;
+  info.window = state->window;
+
+  VkSurfaceKHR surface = VK_NULL_HANDLE;
+  const VkResult result =
+      vkCreateXlibSurfaceKHR(instance, &info, allocator, &surface);
+  if (result != VK_SUCCESS) {
+    MGO_ERROR("Could not create Vulkan X11 surface: %d", (i32)result);
+    return VK_NULL_HANDLE;
+  }
+  return surface;
+}
 
 static keys translate_key(KeySym symbol) {
   if (symbol >= XK_a && symbol <= XK_z)

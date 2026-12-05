@@ -3,11 +3,14 @@
 #include "defines.h"
 
 #include "renderer_types.h"
+
+class Platform;
+
 class RendererAPI {
 public:
   virtual ~RendererAPI() = default;
 
-  virtual b8 init(const char *app_name) = 0;
+  virtual b8 init(const char *app_name, const Platform &platform) = 0;
   virtual void shutdown() = 0;
   virtual void resized(u16 width, u16 height) = 0;
   virtual b8 begin_frame(f32 delta_time) = 0;
